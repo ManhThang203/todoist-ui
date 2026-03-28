@@ -1,0 +1,20 @@
+---
+alwaysApply: true
+description: i18n EN/VI qua config, URL slug, Zustand persist — tránh lỗi đã gặp trên todoist-ui.
+globs: **/*.{ts,tsx}
+---
+
+## Chuỗi giao diện (EN + VI)
+- **Không** hardcode câu tiếng Anh/Việt trực tiếp trong component cho UI người dùng.
+- Thêm/sửa song song [`src/config/locales/en.ts`](src/config/locales/en.ts) và [`src/config/locales/vi.ts`](src/config/locales/vi.ts) (cùng cấu trúc), dùng [`useI18n()`](src/hooks/use-i18n.ts) → `t('nhóm.khóa')`, có `interpolate` khi cần `{name}`.
+- Validation Zod: dùng `useMemo` bọc schema khi message phụ thuộc `t` (đổi ngôn ngữ cập nhật đúng).
+
+## Đường dẫn có tên thực thể (project, v.v.)
+- Route hiển thị cho user: **slug** ổn định (`/project/cong-viec`), **không** dùng id số trong URL (`/project/10`) trừ redirect tương thích ngắn.
+- Model [`Project`](src/types/index.ts): có `slug`; sinh bằng [`slugify`](src/lib/slug.ts) + unique khi tạo/đổi tên; resolve bằng [`resolveProjectFromRouteParam`](src/lib/project-route.ts).
+
+## Zustand `persist`
+- Thêm field bắt buộc vào state đã lưu: **tăng `version`** trong persist + hàm **`migrate`** (hoặc merge an toàn), tránh dữ liệu cũ thiếu field gây crash.
+
+## Playwright (script smoke / E2E)
+- Đổi viewport: dùng **`page.setViewportSize`**, không `context.setViewportSize` (API không tồn tại trên BrowserContext).
